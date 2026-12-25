@@ -33,6 +33,10 @@ npm test
 npm run markers  # rebuild the marker files after changing scripts/fitting.js
 ```
 
+## Support
+
+If you enjoy this map, you can [donate with PayPal](https://paypal.me/gren9559).
+
 ## Credits
 
 - Morrowind place names and map cells are adapted from [UESP](https://en.uesp.net/), [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/). This covers `scripts/sources/morrowind.json`, `scripts/sources/bloodmoon.json` and the marker files made from them.
