@@ -1,0 +1,10 @@
+{
+  "name": "tamriel-map",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/devServer.js",
+    "markers": "node scripts/buildMarkers.js",
+    "test": "node --test tests/*.test.js"
+  }
+}

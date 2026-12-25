@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Map of Tamriel: places from the Elder Scrolls games</title>
+  <link rel="preload" href="fonts/im-fell-english-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="map" aria-label="Map of Tamriel">
+    <canvas id="map-canvas" aria-hidden="true"></canvas>
+    <svg id="map-svg" role="group" aria-label="Map markers"></svg>
+    <p id="map-status" role="status">Unrolling the map…</p>
+    <div class="zoom-controls">
+      <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+      <button type="button" id="zoom-out" aria-label="Zoom out">&minus;</button>
+      <button type="button" id="zoom-reset">Whole map</button>
+      <button type="button" id="open-about">About</button>
+    </div>
+    <div class="card-shadow"><article id="detail" aria-live="polite" hidden></article></div>
+  </main>
+
+  <aside id="panel" aria-label="Filters and places">
+    <div class="panel-body">
+      <header>
+        <h1>Tamriel</h1>
+        <p id="progress"></p>
+      </header>
+      <label class="field" for="search">Find a place</label>
+      <input id="search" type="search" placeholder="Balmora, Embershard Mine" autocomplete="off">
+
+      <fieldset>
+        <legend>Games</legend>
+        <div class="show-games">
+          <button type="button" id="all-games">Show all</button>
+          <button type="button" id="no-games">Show none</button>
+        </div>
+        <div id="games"></div>
+      </fieldset>
+
+      <label class="field" for="time">Show games set up to <output id="time-label" for="time"></output></label>
+      <input id="time" type="range" step="1">
+      <p id="time-stops" aria-hidden="true"></p>
+
+      <h2 id="places-title">Places</h2>
+      <div class="places" id="places"></div>
+      <div id="minor-results" hidden></div>
+      <footer>Unofficial fan project, not affiliated with Bethesda. The About button explains the seals and lists the credits.</footer>
+    </div>
+  </aside>
+
+  <dialog id="about" aria-labelledby="about-title"><div class="about-page">
+    <button type="button" class="close" aria-label="Close">&times;</button>
+    <h2 id="about-title">About this map</h2>
+    <p>A fan-made map of Tamriel with the places you can visit in the Elder Scrolls games, from Arena to Skyrim.</p>
+    <h3>How to read it</h3>
+    <ul>
+      <li><strong>Wax seals</strong> are the main places. Each game has its own colour and numeral. Point at a game in the list to fade the others. A small number means several places are close together.</li>
+      <li><strong>Zoom in for more.</strong> With three or more games on, the whole map only shows the best-known places.</li>
+      <li><strong>Dashed rings</strong> mark seals that were placed by eye, so they are less exact.</li>
+      <li><strong>Small diamonds</strong> are minor places. They appear when you zoom in.</li>
+      <li><strong>Ticks</strong> mark where you have been. They are saved only in this browser.</li>
+    </ul>
+    <h3>How exact is it?</h3>
+    <p>Each game draws its province at its own scale, so positions are fitted to this map. Skyrim uses the positions of its own map markers. Morrowind uses map cells, which are good to about one cell. The other games only have their main places so far, placed by eye.</p>
+    <h3>What is missing?</h3>
+    <p>Battlespire takes place outside Tamriel, and Legends, Blades and Castles have no places to pin down. Some islands and other realms from Online are not on this map.</p>
+    <h3>Credits</h3>
+    <p>Morrowind place names and map cells are adapted from <a href="https://en.uesp.net/" target="_blank" rel="noopener">UESP</a> (<a href="https://creativecommons.org/licenses/by-sa/2.5/" target="_blank" rel="noopener">CC BY-SA 2.5</a>). Lettering is IM Fell English by Igino Marini.</p>
+    <p>Unofficial fan project, not affiliated with Bethesda. The Elder Scrolls is a trademark of its owner.</p>
+  </div></dialog>
+
+  <script src="vendor/d3.min.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

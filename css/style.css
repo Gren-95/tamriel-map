@@ -1,0 +1,165 @@
+@font-face { font-family: 'IM Fell English'; src: url('../fonts/im-fell-english-latin-400-normal.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'IM Fell English'; font-style: italic; src: url('../fonts/im-fell-english-latin-400-italic.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'IM Fell English SC'; src: url('../fonts/im-fell-english-sc-latin-400-normal.woff2') format('woff2'); font-display: swap; }
+
+:root {
+  --vellum: #d8c59a;
+  --light: #efe2bd;
+  --ink: #33251a;
+  --faded-ink: #5c4630;
+  --wax: #7a1f1f;
+  --table: #211913;
+  --caps: 'IM Fell English SC', Georgia, serif;
+}
+
+* { box-sizing: border-box; }
+html { overflow-x: clip; }
+[hidden] { display: none !important; }
+body { margin: 0; color: var(--ink); background: var(--table); font: 400 18px/1.4 'IM Fell English', Georgia, serif; font-synthesis: none; overflow-x: clip; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--wax); outline-offset: 2px; }
+h1, h2, h3, .field, legend { font-family: var(--caps); font-weight: 400; }
+ul { margin: 0; padding: 0; list-style: none; }
+
+/* Map */
+#map { position: fixed; inset: 0; overflow: hidden; background: var(--table); }
+#map-canvas { position: absolute; max-width: none; will-change: transform; }
+#map-svg { position: relative; display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+#map-svg:active { cursor: grabbing; }
+#map-status { position: absolute; top: 24px; left: 50%; z-index: 3; margin: 0; padding: 8px 16px; background: var(--vellum); transform: translateX(-50%); }
+
+.marker, .minor { cursor: pointer; outline: none; }
+.marker-label, .minor-label { text-anchor: middle; pointer-events: none; fill: var(--ink); paint-order: stroke; stroke: #e6d7b0; stroke-linejoin: round; }
+.marker-label { font-size: 17px; stroke-width: 4px; }
+.minor-label { font-size: 14.5px; font-style: italic; stroke-width: 3.5px; }
+.is-moving .minor-label, .is-moving .marker-label { stroke: none; } /* Outlined letters are slow to draw. */
+.focus-ring, .minor-target { fill: transparent; }
+.marker:focus-visible .focus-ring, .minor:focus-visible .minor-target { stroke: var(--wax); stroke-width: 3; }
+.is-faded { opacity: 0.18; }
+.marker .badges { transition: transform 0.15s; }
+.marker:hover .badges { transform: scale(1.12); }
+.marker.is-selected .badges { transform: scale(1.4); }
+.marker.is-selected .marker-label { font-size: 20px; transform: translateY(8px); }
+.seal-code { font: 15px var(--caps); text-anchor: middle; dominant-baseline: central; }
+.seal-code[data-length='2'] { font-size: 13px; }
+.count-disc { fill: var(--light); stroke: var(--ink); stroke-width: 1.2; }
+.count { font-size: 14px; fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+.minor-dot { stroke: var(--light); stroke-width: 1.4; }
+.minor:hover .minor-dot, .minor.is-selected .minor-dot { stroke: var(--ink); stroke-width: 2.4; }
+.is-visited .minor-dot { fill: var(--light); stroke: var(--ink); }
+.visited-tick { display: none; fill: none; stroke: #1f5a34; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.is-visited .visited-tick { display: block; }
+.minor .visited-tick { stroke-width: 3; }
+
+.zoom-controls { position: absolute; right: 28px; bottom: 28px; display: flex; gap: 6px; }
+.zoom-controls button { min-width: 44px; height: 44px; padding: 0 14px; background: var(--vellum); border: 1px solid var(--ink); box-shadow: inset 0 0 0 3px var(--vellum), inset 0 0 0 4px var(--ink), 2px 4px 8px #0009; }
+.zoom-controls button:hover { color: var(--light); background: var(--wax); }
+
+/* Panel: a page with a ruled engraver's border */
+#panel, .card-shadow, #about { --page: url('../textures/vellum.webp') -160px -90px, var(--vellum); }
+#panel { position: fixed; inset: 22px auto 22px 22px; width: 352px; display: flex; flex-direction: column; }
+.panel-body, #detail, .about-page { overflow-y: auto; background: var(--page); border: 9px solid var(--vellum); outline: 1.5px solid var(--ink); outline-offset: -7px; scrollbar-color: var(--faded-ink) transparent; }
+.panel-body { flex: 1; min-height: 0; padding: 14px 18px 22px; }
+#panel::before, .card-shadow::before, #about::before {
+  content: ''; position: absolute; inset: -14px -24px -28px -14px; z-index: -1; pointer-events: none;
+  border: 48px solid transparent; border-image: url('../textures/paperShadow.webp') 48;
+}
+header { margin-bottom: 20px; padding-bottom: 14px; text-align: center; border-bottom: 1px solid var(--ink); box-shadow: 0 3px 0 var(--vellum), 0 4px 0 var(--ink); }
+h1 { margin: 0; font-size: 50px; line-height: 1; letter-spacing: 0.04em; }
+header p { margin: 4px 0 0; font-style: italic; }
+h2 { margin: 0 0 4px; font-size: 26px; line-height: 1.15; }
+.field, legend { display: block; padding: 0; font-size: 20px; }
+fieldset { margin: 0 0 18px; padding: 0; border: 0; }
+#search { width: 100%; height: 46px; margin: 4px 0 22px; padding: 4px 12px; background: #efe2bd80; border: 1px solid var(--ink); border-radius: 0; }
+#search::placeholder { color: var(--faded-ink); opacity: 1; font-style: italic; }
+input[type='checkbox'] { appearance: none; flex: none; position: relative; width: 20px; height: 20px; margin: 0; background: #efe2bd80; border: 1.5px solid var(--ink); cursor: pointer; }
+input[type='checkbox']:checked::after { content: ''; position: absolute; left: 5px; top: -4px; width: 7px; height: 14px; border: solid var(--wax); border-width: 0 3px 3px 0; transform: rotate(40deg); }
+#time { appearance: none; width: 100%; height: 28px; margin: 4px 0 0; background: linear-gradient(var(--ink), var(--ink)) center / 100% 1.5px no-repeat; cursor: pointer; }
+#time::-moz-range-thumb { width: 20px; height: 20px; background: var(--wax); border: 1.5px solid var(--ink); border-radius: 50%; }
+#time::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; background: var(--wax); border: 1.5px solid var(--ink); border-radius: 50%; }
+#time-stops { display: flex; justify-content: space-between; margin: 0 0 24px; font-size: 16px; color: var(--faded-ink); }
+
+.seal-icon { flex: none; width: 42px; height: 42px; }
+.show-games { display: flex; gap: 20px; }
+.show-games button { padding: 8px 0 6px; color: var(--wax); background: none; border: 0; text-decoration: underline; }
+.game-row { padding: 10px 0 12px; border-bottom: 1px solid #33251a66; }
+.game-row:last-child { border-bottom: 0; }
+.game { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.game-name { flex: 1; min-width: 0; font: 22px/1.1 var(--caps); }
+.game-name small { display: block; margin-top: 2px; font: 16px/1.3 'IM Fell English', Georgia, serif; color: var(--faded-ink); }
+.game-row.is-later { opacity: 0.5; }
+.game-row:has(input:not(:checked)) .seal-icon { filter: grayscale(1) opacity(0.55); }
+.game-maps { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0 30px; }
+.go, .add-on { min-height: 34px; padding: 4px 12px; border: 1px solid var(--ink); }
+.go { color: var(--light); background: var(--game); }
+.go:hover { filter: brightness(1.25); }
+.add-on { background: #efe2bd80; }
+.progress { height: 7px; margin: 8px 0 0 30px; background: #efe2bd80; border: 1px solid var(--ink); }
+.progress span { display: block; height: 100%; background: var(--game); }
+
+.places details { border-bottom: 1px solid #33251a66; }
+.places details:last-child { border-bottom: 0; }
+.places summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 6px 4px 0; list-style: none; cursor: pointer; }
+.places summary::-webkit-details-marker { display: none; }
+.places summary::after { content: ''; flex: none; width: 8px; height: 8px; margin: 0 4px 4px 2px; border: solid var(--ink); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform 0.18s; }
+.places details[open] summary::after { margin-bottom: -4px; transform: rotate(225deg); }
+.places .seal-icon, .minor-result .seal-icon, .group .seal-icon { width: 30px; height: 30px; }
+.places h3 { flex: 1; min-width: 0; margin: 0; font-size: 20px; line-height: 1.2; }
+.region-count { font-size: 16px; color: var(--faded-ink); }
+.places ul { margin: 0 0 10px 14px; padding-left: 12px; border-left: 1px solid #33251a66; }
+[data-place], .minor-result { width: 100%; padding: 6px 8px; text-align: left; background: none; border: 0; }
+.minor-result, .group button { display: flex; align-items: center; gap: 8px; }
+.minor-result { padding-left: 0; line-height: 1.2; }
+.minor-result small { display: block; font-size: 16px; color: var(--faded-ink); }
+.places summary:hover, .minor-result:hover, [data-place]:hover, .add-on:hover, [data-place][aria-current] { background: #a8743a59; }
+.visited-mark { font-size: 16px; font-style: italic; color: #1f5a34; }
+.empty, footer { color: var(--faded-ink); }
+footer { margin-top: 24px; font-size: 16px; }
+
+/* Place card and About */
+.card-shadow { position: absolute; top: 34px; right: 34px; z-index: 1; display: flex; flex-direction: column; width: 348px; max-height: calc(100% - 130px); }
+.card-shadow:has(> [hidden]) { display: none; }
+#detail { position: relative; min-height: 0; padding: 16px 16px 18px; }
+.detail-head { display: flex; align-items: center; gap: 10px; padding-right: 34px; }
+.detail-head h2 { margin: 0; font-size: 28px; line-height: 1.05; outline: none; }
+#detail p { margin: 12px 0; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; margin: 14px 0; }
+dt { font-style: italic; color: var(--faded-ink); }
+dd { margin: 0; }
+#detail h3, .about-page h3 { margin: 14px 0 0; font-size: 20px; color: var(--wax); }
+#detail .read-more { margin: 2px 0 14px; }
+a { color: var(--wax); }
+.visited { display: flex; align-items: center; gap: 10px; min-height: 36px; cursor: pointer; }
+.visited:has(input:checked)::after { content: 'Visited'; margin-left: auto; padding: 1px 12px 3px; font: 20px/1.2 var(--caps); color: #1f5a34; border: 2px solid; transform: rotate(-5deg); animation: press 0.28s cubic-bezier(.5,0,.7,1) backwards; }
+.close { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; font-size: 30px; line-height: 1; background: none; border: 0; }
+.group { margin-top: 10px; }
+#about { width: min(580px, calc(100vw - 24px)); max-height: calc(100dvh - 40px); padding: 0; overflow: visible; color: var(--ink); background: none; border: 0; }
+#about::backdrop { background: #211913b8; }
+.about-page { position: relative; max-height: calc(100dvh - 40px); padding: 18px 22px; }
+.about-page p { margin: 6px 0; }
+.about-page li { padding: 3px 0; }
+.about-page strong { font-weight: 400; color: var(--wax); }
+
+/* Motion: seals are pressed into the wax, a chosen one spreads like ink */
+.marker.is-stamped .badges { animation: press 0.36s var(--delay, 0ms) cubic-bezier(.4,0,.6,1) backwards; }
+.marker.is-stamped .marker-label { animation: appear 0.3s calc(var(--delay, 0ms) + 240ms) backwards; }
+@keyframes press {
+  0% { transform: scale(2.1) rotate(-12deg); opacity: 0; }
+  65% { transform: scale(0.88); opacity: 1; }
+}
+@keyframes appear { from { opacity: 0; } }
+.pulse { fill: none; stroke: var(--wax); stroke-width: 2; opacity: 0; pointer-events: none; }
+.marker.is-selected .pulse { animation: spread 1.7s 0.6s cubic-bezier(.1,.6,.4,1) 3; }
+.marker.is-selected .pulse.is-late { animation-delay: 0.95s; }
+@keyframes spread {
+  0% { transform: scale(0.9); opacity: 0.8; }
+  80%, 100% { transform: scale(3); opacity: 0; }
+}
+
+@media (max-width: 759px) {
+  #map { position: relative; height: 62vh; height: 62svh; }
+  #panel { position: relative; inset: auto; width: auto; }
+  .card-shadow { inset: auto 10px 10px; z-index: 2; width: auto; max-height: 78%; }
+  .zoom-controls { left: 14px; right: 14px; bottom: 16px; flex-wrap: wrap; justify-content: flex-end; }
+}
